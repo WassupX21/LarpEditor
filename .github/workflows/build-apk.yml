@@ -34,11 +34,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Build debug APK (with retries)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ok=0
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug --refresh-dependencies --no-daemon && ok=1 && break
+            echo "Attempt $i failed, retry in 30s"
+            sleep 30
+          done
+          [ "$ok" = 1 ]
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
